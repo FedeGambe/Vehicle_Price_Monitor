@@ -315,12 +315,15 @@
       tr0.append(td0); corpo.append(tr0);
       return;
     }
-    m.top.forEach(function (o) {
-      var tr = document.createElement("tr");
-      [[dec2.format(o.indice), "n"], [eur(o.prezzo), "n"], [eur(o.previsto), "n"], ["+" + eur(o.previsto - o.prezzo), "n su"], [o.anni, "n"],
+    // uno sconto oltre il 30% sulla stima di solito non è un affare: va in fondo, senza il verde del risparmio
+    var strano = function (o) { return o.prezzo < o.previsto * .7; };
+    m.top.filter(function (o) { return !strano(o); }).concat(m.top.filter(strano)).forEach(function (o) {
+      var tr = document.createElement("tr"), dubbio = strano(o); if (dubbio) tr.className = "anomalo";
+      [[dec2.format(o.indice), "n"], [eur(o.prezzo), "n"], [eur(o.previsto), "n"], [dubbio ? "" : "+" + eur(o.previsto - o.prezzo), dubbio ? "n" : "n su"], [o.anni, "n"],
         [interi.format(o.km), "n"], [o.dist, "n"], [o.allest, ""], [o.carb, ""]].forEach(function (c) {
         var td = document.createElement("td"); td.textContent = c[0]; if (c[1]) td.className = c[1]; tr.append(td);
       });
+      if (dubbio) { var et = document.createElement("span"); et.className = "verifica"; et.textContent = "da verificare"; tr.children[3].append(et); }
       var a = document.createElement("a"), td = document.createElement("td");
       a.href = o.link; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Apri"; td.append(a); tr.append(td);
       corpo.append(tr);

@@ -128,7 +128,8 @@ RISULTATI = '''
     </div>
     <div class="scheda">
       <h2>Le migliori offerte</h2>
-      <p>Annunci sotto prezzati secondo la Random Forest, ordinati per <strong>indice di appetibilità</strong> (prezzo, km, anni, distanza, allestimento, cambio, CV: i pesi sono in <code>data/config/utente.toml</code>).</p>
+      <p>Annunci che costano meno del prezzo stimato, ordinati per <strong>indice di appetibilità</strong> (prezzo, km, anni, distanza, allestimento, cambio e CV). Sono una fotografia del giorno di raccolta: diverse auto possono essere già vendute.</p>
+      <p>In fondo, <strong>da verificare</strong>, ci sono quelli con un prezzo oltre il 30% sotto la stima: spesso è un acconto, un'auto incidentata o un errore nell'annuncio.</p>
       <div class="campo selettore"><label class="etichetta" for="o-modello">Modello</label><select id="o-modello"></select></div>
       <div class="tabella"><table><thead><tr><th>Indice</th><th>Prezzo</th><th>Previsto</th><th>Risparmio</th><th>Anni</th><th>Km</th><th>Dist. km</th><th>Allestimento</th><th>Alim.</th><th></th></tr></thead><tbody id="top-corpo"></tbody></table></div>
     </div>
@@ -144,7 +145,7 @@ def build(nomi=None, out=DOCS / "index.html"):
     dati = json.dumps({"ordine": nomi, "modelli": {m["nome"]: m for m in ms}}, ensure_ascii=False).replace("</", "<\\/")
     pagina = (WEB / "template.html").read_text(encoding="utf8")
     for k, v in {
-        "LINGUA": "it", "OCCHIELLO": "Stima del prezzo · auto usate", "TITOLO": "Vehicle Price Monitor", "TITOLO_HTML": "Vehicle <em>Price</em> Monitor",
+        "LINGUA": "it", "TITOLO": "Vehicle Price Monitor", "TITOLO_HTML": "Vehicle <em>Price</em> Monitor",
         "DESCRIZIONE": "Un'auto usata è sovra o sotto prezzata? Stima del prezzo di mercato e migliori offerte.",
         "INTRO": "Inserisci i dati di un annuncio e scopri se il prezzo è in linea con il mercato. "
                  "La stima si basa sugli annunci di Autoscout24, Automobile.it, Autosupermarket e Subito.",

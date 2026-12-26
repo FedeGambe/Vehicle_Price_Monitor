@@ -10,7 +10,7 @@
 /* Stile app moderno e clean: tutto sans, fondo grigio chiarissimo, card bianche con bordo da 1px e ombra appena accennata.
    Colori per significato: vedi la palette in :root. */
 :root{
-  --barra:56px;
+  --barra:60px; --ap:#101a33; --ap-ink:#f6f1e4; --ap-em:#ff7a66;
   --bg:#f7f7f8; --surface:#ffffff; --surface-2:#f1f1f3; --ink:#09090b; --ink-2:#3f3f46; --ink-3:#71717a; --line:#e4e4e7; --track:#ececef;
   --ombra:0 1px 2px rgba(16,24,40,.04), 0 1px 3px rgba(16,24,40,.06);
   /* Palette per significato (mai colori fissi, solo queste variabili):
@@ -26,7 +26,7 @@
   --cat3:#db2777; --cat4:#64748b; --marchio:#d9432a;
   /* cosa significa "sale" e "scende" in questa dashboard: di default guadagno/perdita; se non è un giudizio, usa --cat1/--cat2 */
   --sale:var(--verde); --sale-ink:var(--verde-ink); --scende:var(--rosso); --scende-ink:var(--rosso-ink);
-  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-body:"Instrument Sans",system-ui,sans-serif;
   --f-data:ui-monospace,"SF Mono",Consolas,monospace;
   color-scheme:light;
 }
@@ -44,9 +44,9 @@
 
 *{box-sizing:border-box}
 body{margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 var(--f-body); min-height:100vh; -webkit-font-smoothing:antialiased}
-.pagina{max-width:1200px; margin:0 auto; padding:calc(var(--barra) + 40px) 20px 96px}
+.pagina{max-width:1440px; margin:0 auto; padding:24px var(--margine,20px) 96px}
 h1,h2,legend{font-family:var(--f-body); font-weight:600; letter-spacing:-.02em}
-h1{font-size:clamp(2.4rem,5.4vw,4rem); font-weight:750; line-height:1.05; letter-spacing:-.035em; margin:10px 0 0; text-wrap:balance}
+h1{font-size:clamp(2.4rem,5.4vw,4rem); font-weight:700; line-height:1.05; letter-spacing:-.02em; margin:10px 0 0; text-wrap:balance}
 h1 em{color:var(--marchio); font-style:normal}
 h2{font-size:1.05rem; margin:0; line-height:1.3}
 .num{font-variant-numeric:tabular-nums}
@@ -55,23 +55,28 @@ a{color:var(--blu-ink)}
 button{font:inherit; color:inherit; cursor:pointer}
 @media (prefers-reduced-motion: reduce){ *{transition:none !important; animation:none !important} }
 
-/* Barra in alto */
+/* Barra in alto: uguale in pagine, dashboard e simulatori (pillole monospace; trasparente in cima, sfocata quando scorri) */
 .barra{position:fixed; z-index:20; inset:0 0 auto; height:calc(var(--barra) + env(safe-area-inset-top,0px)); padding:env(safe-area-inset-top,0px) 20px 0;
-  display:flex; align-items:center; justify-content:flex-end; gap:8px; background:color-mix(in srgb, var(--bg) 82%, transparent);
-  backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border-bottom:1px solid var(--line)}
-.bottone-barra{display:inline-flex; align-items:center; gap:8px; font:500 .85rem/1 var(--f-body); color:var(--ink-2); background:var(--surface); border:1px solid var(--line);
-  border-radius:8px; padding:8px 12px; cursor:pointer; white-space:nowrap; text-decoration:none; transition:border-color .15s, color .15s}
-.bottone-barra:hover{color:var(--ink); border-color:var(--ink-3)}
+  display:flex; align-items:center; gap:16px; transition:background .35s, box-shadow .35s}
+.barra.compatta{background:color-mix(in srgb, var(--bg) 60%, transparent); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); box-shadow:0 1px 0 var(--line)}
+.dove{flex:1; min-width:0; opacity:0; transform:translateY(-6px); transition:opacity .25s, transform .25s; pointer-events:none}
+.barra.compatta .dove{opacity:1; transform:none; pointer-events:auto}
+.dove .progetto{display:block; width:max-content; max-width:100%; font:600 .68rem/1.3 var(--f-data);
+  color:var(--ink-3); text-decoration:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.dove .progetto:hover{color:var(--ink)}
+.azioni{display:flex; gap:8px; flex:none; margin-left:auto}
+.bottone-barra{font:600 .8rem/1 var(--f-data); color:var(--ink); background:none; border:1px solid var(--ink); border-radius:999px;
+  padding:8px 12px; cursor:pointer; white-space:nowrap; text-decoration:none; display:inline-flex; align-items:center; gap:8px}
+.bottone-barra:hover{background:var(--ink); color:var(--bg)}
+@media (max-width:700px){ .azioni{gap:6px} .bottone-barra{padding:7px 10px; letter-spacing:.05em} }
 @media (max-width:560px){ .solo-largo{display:none} }
 .firma{display:inline-flex; align-items:center; gap:12px; color:var(--ink); text-decoration:none; font-weight:600}
 .firma:hover{color:var(--marchio)}
 
-/* Testata: occhiello, titolo, intro, metriche */
-.occhiello{margin:0; font-size:.75rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-3)}
-.intro{color:var(--ink-2); margin:12px 0 18px; font-size:1.05rem}
+/* Testata: titolo, intro, metriche */
 .dati-modello{display:flex; flex-wrap:wrap; gap:6px; margin:0; padding:0; list-style:none}
-.dati-modello li{font-size:.82rem; color:var(--ink-3); background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:4px 12px}
-.dati-modello b{font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums}
+.dati-modello li{font-size:.88rem; color:var(--ap-ink); border:1px solid #f6f1e459; border-radius:999px; padding:4px 12px}
+.dati-modello b{font-weight:600; font-variant-numeric:tabular-nums}
 
 /* Barra degli esempi */
 .esempi{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:32px 0 20px}
@@ -251,22 +256,36 @@ details.metodo p{margin:6px 0}
 table{border-collapse:collapse; width:100%; font-size:.86rem; line-height:1.4}
 th,td{padding:8px 12px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top}
 tr:last-child td{border-bottom:0}
-th{font:600 .72rem/1.4 var(--f-data); color:var(--ink-3); background:var(--surface-2); letter-spacing:.06em; text-transform:uppercase; white-space:nowrap}
+th{font:600 .72rem/1.4 var(--f-data); color:var(--ink-3); background:var(--surface-2); white-space:nowrap}
 td.n{text-align:right; font-family:var(--f-data); font-variant-numeric:tabular-nums; white-space:nowrap}
 td.su{color:var(--verde-ink); font-weight:600}  /* risparmio = guadagno */
 tbody tr:hover td{background:var(--surface-2)}
 .selettore{max-width:320px; margin:0 0 14px}
 
-footer{margin-top:72px; padding-top:24px; border-top:1px solid var(--line); color:var(--ink-3); font-size:.85rem; line-height:1.6}
+footer:not(.piede){margin-top:72px; padding-top:24px; border-top:1px solid var(--line); color:var(--ink-3); font-size:.85rem; line-height:1.6}
 footer a{color:inherit} footer a:hover{color:var(--ink)}
 footer .firma{margin-top:14px}
 .solo-lettori{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+/* Apertura: il fondo della cover, titolo a sinistra e soggetto a destra */
+.pagina-larga{position:relative; max-width:1440px; margin:0 auto; padding-inline:var(--margine,20px)}
+.apertura{background:var(--ap) var(--ap-img,none) 50% 50%/cover no-repeat; color:var(--ap-ink); margin-top:var(--barra); overflow:clip}
+.apertura-testo{display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:32px clamp(32px,5vw,80px); align-items:center; padding-block:clamp(44px,5.5vw,84px)}
+.apertura h1{font-size:clamp(2.5rem,5.6vw,4.9rem); line-height:1.02; font-weight:700; letter-spacing:-.02em; margin:0}
+.apertura h1 em{color:var(--ap-em)}
+.apertura .sottotitolo{color:inherit; font-size:clamp(1.05rem,1.5vw,1.25rem); line-height:1.5; margin:22px 0 0; max-width:34em}
+.apertura .soggetto{display:block; width:100%; height:auto; max-height:min(52vh,460px); object-fit:contain}
+.bottoni{display:flex; flex-wrap:wrap; gap:12px; margin-top:28px}
+.bottone{display:inline-flex; align-items:center; min-height:44px; padding:0 20px; border-radius:10px; background:var(--ap-ink); color:var(--ap); font-weight:600; text-decoration:none}
+.bottone.altro{background:none; color:var(--ap-ink); box-shadow:inset 0 0 0 1px currentColor}
+.bottone:hover{text-decoration:underline; text-underline-offset:4px} .apertura a:focus-visible{outline-color:var(--ap-ink)}
+@media (max-width:860px){ .apertura-testo{grid-template-columns:minmax(0,1fr)} .apertura .soggetto{max-height:260px} }
+
+.apertura .dati-modello{margin-top:28px}
+.anomalo td{color:var(--ink-3)} .verifica{display:inline-block; font-size:.78rem; padding:2px 8px; border-radius:999px; background:var(--ambra-soft); color:var(--ambra-ink); white-space:nowrap}
 /* FONT MOBILE (telefono, fino a 700px): gerarchia titolo > titoli di sezione > testo > etichette > note */
 @media (max-width:700px){
-  h1{font-size:clamp(2.1rem,9.5vw,2.4rem)}
   h2, .sezione > legend, .gtitolo, .risultati h2{font-size:1.1rem}
   h3{font-size:1.05rem}
-  .intro{font-size:1rem}
   .etichetta, .campo > legend{font-size:.9rem}
 }
 /* /FONT MOBILE */
@@ -275,17 +294,21 @@ footer .firma{margin-top:14px}
 </head>
 <body>
 <header class="barra" id="barra">
-  <a class="bottone-barra" href="https://progetti.federicogamberini.it/"><svg viewBox="0 0 341.61 344.35" width="16" height="16" aria-hidden="true"><path fill="var(--marchio)" d="M305.77,314.84c-1.08-1.67-1.77-2.62-2.34-3.65c-3.02-5.39-5.94-10.83-9.02-16.18c-17.29-30.05-43.07-48.09-77.1-54.5 c-17.79-3.35-35.74-5.17-53.8-6.14c-21.84-1.18-43.73-1.99-65.32-6c-9.5-1.76-18.94-3.73-27.98-7.29 c-8.04-3.16-15.26-7.61-21.27-13.87c-13.08-13.63-15.82-29.73-10.89-47.44c2.89-10.41,8.84-18.71,17.92-24.85 c10.62-7.18,21.95-12.65,34.39-15.81c2.06-0.52,4.09-1.18,6.13-1.81c0.3-0.09,0.56-0.34,1.29-0.81 c-9.36-6.59-18.86-12.66-27.69-21.06c10.9-3.7,21.14-6.76,31.45-9.97c0.99,1.14,1.81,2.04,2.59,2.97 c13.91,16.46,31.6,23.71,53.08,22.12c16.35-1.21,30.14-7.47,40.84-20.05c6.12-7.19,10.46-15.41,13.36-24.36 c1.45-4.47,2.43-9.1,3.59-13.66c0.36-1.4,0.63-2.83,1-4.55c18.56-6.79,37.16-13.59,56.5-20.67c-0.23,2.67-0.22,4.76-0.61,6.76 c-8.53,44.01-33.56,73.26-77.08,85.81c-16.26,4.69-32.94,6.71-49.81,7.55c-15.23,0.76-30.52,1.1-45.49,4.59 c-7.02,1.64-13.98,3.55-20.22,7.22c-3.33,1.96-6.64,4.34-9.17,7.23c-7.64,8.72-5.53,19.97,4.64,25.58 c6.25,3.45,13.13,5.38,20.15,6.33c10.45,1.41,20.95,2.44,31.45,3.35c14.2,1.23,28.42,2.13,42.62,3.29 c13.31,1.09,26.63,2.08,39.89,3.6c15.86,1.82,31.55,4.74,46.46,10.71c32.06,12.85,49.3,37.31,54.57,70.78 c2.14,13.57,1.06,27.09-2.51,40.38C307.06,311.7,306.51,312.88,305.77,314.84z"/></svg><span>← Progetti</span></a>
-  {{LINK_BARRA}}<!-- 0-2 link: <a class="bottone-barra solo-largo" href="...">Testo</a> -->
-  <button class="bottone-barra" id="tema" type="button" aria-label="Cambia tema chiaro/scuro">Tema</button>
+  <div class="dove"><a class="progetto" href="#">Vehicle Price Monitor</a></div>
+  <nav class="azioni" aria-label="Navigazione">
+    <a class="bottone-barra" href="https://progetti.federicogamberini.it/"><svg viewBox="0 0 341.61 344.35" width="16" height="16" aria-hidden="true"><path fill="var(--marchio)" d="M305.77,314.84c-1.08-1.67-1.77-2.62-2.34-3.65c-3.02-5.39-5.94-10.83-9.02-16.18c-17.29-30.05-43.07-48.09-77.1-54.5 c-17.79-3.35-35.74-5.17-53.8-6.14c-21.84-1.18-43.73-1.99-65.32-6c-9.5-1.76-18.94-3.73-27.98-7.29 c-8.04-3.16-15.26-7.61-21.27-13.87c-13.08-13.63-15.82-29.73-10.89-47.44c2.89-10.41,8.84-18.71,17.92-24.85 c10.62-7.18,21.95-12.65,34.39-15.81c2.06-0.52,4.09-1.18,6.13-1.81c0.3-0.09,0.56-0.34,1.29-0.81 c-9.36-6.59-18.86-12.66-27.69-21.06c10.9-3.7,21.14-6.76,31.45-9.97c0.99,1.14,1.81,2.04,2.59,2.97 c13.91,16.46,31.6,23.71,53.08,22.12c16.35-1.21,30.14-7.47,40.84-20.05c6.12-7.19,10.46-15.41,13.36-24.36 c1.45-4.47,2.43-9.1,3.59-13.66c0.36-1.4,0.63-2.83,1-4.55c18.56-6.79,37.16-13.59,56.5-20.67c-0.23,2.67-0.22,4.76-0.61,6.76 c-8.53,44.01-33.56,73.26-77.08,85.81c-16.26,4.69-32.94,6.71-49.81,7.55c-15.23,0.76-30.52,1.1-45.49,4.59 c-7.02,1.64-13.98,3.55-20.22,7.22c-3.33,1.96-6.64,4.34-9.17,7.23c-7.64,8.72-5.53,19.97,4.64,25.58 c6.25,3.45,13.13,5.38,20.15,6.33c10.45,1.41,20.95,2.44,31.45,3.35c14.2,1.23,28.42,2.13,42.62,3.29 c13.31,1.09,26.63,2.08,39.89,3.6c15.86,1.82,31.55,4.74,46.46,10.71c32.06,12.85,49.3,37.31,54.57,70.78 c2.14,13.57,1.06,27.09-2.51,40.38C307.06,311.7,306.51,312.88,305.77,314.84z"/></svg><span>← Progetti</span></a>
+    <button class="bottone-barra" id="tema" type="button" aria-label="Cambia tema chiaro/scuro">Tema</button>
+  </nav>
 </header>
-<div class="pagina" data-fase="input">
-  <header>
-    <p class="occhiello">{{OCCHIELLO}}</p>
+<section class="apertura"><div class="pagina-larga apertura-testo">
+  <div>
     <h1>{{TITOLO_HTML}}</h1>
-    <p class="intro">{{INTRO}}</p>
+    <p class="sottotitolo">{{INTRO}}</p>
     <ul class="dati-modello" id="dati-modello"></ul>
-  </header>
+  </div>
+  <img class="soggetto" src="img/cover_soggetto.svg" alt="">
+</div></section>
+<div class="pagina" data-fase="input">
 
   <div class="esempi" role="group" aria-label="Azioni">
     <span class="titolo" id="tipico"></span>
@@ -342,6 +365,7 @@ document.getElementById("tema").addEventListener("click", () => {
   r.dataset.theme = r.dataset.theme === "dark" ? "light" : "dark";
   try { localStorage.theme = r.dataset.theme } catch {}
 });
+{const b=document.getElementById("barra"),f=()=>b.classList.toggle("compatta",scrollY>40);addEventListener("scroll",f,{passive:true});f()}
 </script>
 </body>
 </html>
